@@ -1,0 +1,17 @@
+services:
+  api:
+    build: ./backend
+    container_name: notify-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    container_name: notify-worker
+    command: ["python", "worker.py"]
+    env_file:
+      - .env
+    restart: unless-stopped
