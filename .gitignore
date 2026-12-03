@@ -1,0 +1,8 @@
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+__pycache__/
+*.pyc
+node_modules/
+.expo/
