@@ -1,0 +1,62 @@
+{
+  "uid": "notification-pipeline",
+  "title": "Notification Pipeline",
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "SQS Main Queue Depth",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryMode": "Metrics",
+          "namespace": "AWS/SQS",
+          "metricName": "ApproximateNumberOfMessagesVisible",
+          "dimensions": { "QueueName": ["notification-pipeline-queue"] },
+          "statistic": "Maximum",
+          "period": "60",
+          "region": "us-east-1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "SQS Dead Letter Queue (DLQ)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryMode": "Metrics",
+          "namespace": "AWS/SQS",
+          "metricName": "ApproximateNumberOfMessagesVisible",
+          "dimensions": { "QueueName": ["notification-pipeline-dlq"] },
+          "statistic": "Maximum",
+          "period": "60",
+          "region": "us-east-1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "logs",
+      "title": "Worker CloudWatch Logs",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 10 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryMode": "Logs",
+          "logGroups": [{ "arn": "", "name": "/notification-pipeline/worker" }],
+          "expression": "fields @timestamp, @message | sort @timestamp desc | limit 20",
+          "region": "us-east-1"
+        }
+      ]
+    }
+  ]
+}
